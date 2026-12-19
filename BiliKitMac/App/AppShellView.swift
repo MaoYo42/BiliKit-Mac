@@ -3,6 +3,7 @@ import BiliAuthFeature
 import BiliBrowseFeature
 import BiliCommentsUI
 import BiliLibraryFeature
+import BiliToolsFeature
 import BiliUI
 import BiliVideoCollectionUI
 import BiliVideoDetailFeature
@@ -538,7 +539,7 @@ struct AppShellView: View {
         case .dynamic: dynamicSession.filter
         case .history: historySession.filter
         case .search: searchSession.category
-        case .home, .popular, .watchLater, .follows: nil
+        case .home, .popular, .watchLater, .follows, .swipe, .download, .commentPictures: nil
         }
     }
 
@@ -660,6 +661,12 @@ struct AppShellView: View {
                 gridHost: gridHost(.popular),
                 onSelect: navigationCoordinator.openPlayback(_:firstPageCIDHint:)
             )
+        case .swipe:
+            ToolsRootView(section: .feed)
+        case .download:
+            ToolsRootView(section: .download)
+        case .commentPictures:
+            ToolsRootView(section: .comments)
         case .dynamic:
             DynamicTabRoot(
                 title: sources[.dynamic].title,

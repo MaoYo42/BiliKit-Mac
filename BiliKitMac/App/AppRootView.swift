@@ -236,6 +236,8 @@ struct AppRootView: View {
             .popular
         case .search:
             window.searchSession.browseActivation
+        case .swipe, .download, .commentPictures:
+            .inactive
         case .dynamic, .watchLater, .history, .follows, .favorites:
             .inactive
         }

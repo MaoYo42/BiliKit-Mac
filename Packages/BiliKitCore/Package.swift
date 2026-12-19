@@ -21,7 +21,9 @@ let package = Package(
         .library(name: "BiliLibraryFeature", targets: ["BiliLibraryFeature"]),
         .library(name: "BiliVideoDetailFeature", targets: ["BiliVideoDetailFeature"]),
         .library(name: "BiliVideoCollectionUI", targets: ["BiliVideoCollectionUI"]),
-        .library(name: "BiliCommentsUI", targets: ["BiliCommentsUI"])
+        .library(name: "BiliCommentsUI", targets: ["BiliCommentsUI"]),
+        .library(name: "BiliMediaTools", targets: ["BiliMediaTools"]),
+        .library(name: "BiliToolsFeature", targets: ["BiliToolsFeature"])
     ],
     dependencies: [
         .package(
@@ -91,6 +93,13 @@ let package = Package(
         .target(
             name: "BiliVideoCollectionUI",
             dependencies: ["BiliUI"]
+        ),
+        .target(
+            name: "BiliMediaTools"
+        ),
+        .target(
+            name: "BiliToolsFeature",
+            dependencies: ["BiliMediaTools"]
         ),
         .target(
             name: "BiliCommentsUI",
@@ -187,6 +196,13 @@ let package = Package(
         .testTarget(
             name: "BiliVideoCollectionUITests",
             dependencies: ["BiliUI", "BiliVideoCollectionUI"]
+        ),
+        .testTarget(
+            name: "BiliMediaToolsTests",
+            dependencies: ["BiliMediaTools"],
+            resources: [
+                .copy("Fixtures")
+            ]
         ),
         .testTarget(
             name: "BiliCommentsUITests",

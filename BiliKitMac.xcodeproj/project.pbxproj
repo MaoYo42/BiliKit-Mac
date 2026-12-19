@@ -20,6 +20,7 @@
 		A1000000000000000000000D /* BiliVideoCollectionUI in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000001B /* BiliVideoCollectionUI */; };
 		A1000000000000000000000E /* BiliVideoDetailFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000001C /* BiliVideoDetailFeature */; };
 		A1000000000000000000000F /* BiliCommentsUI in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000001D /* BiliCommentsUI */; };
+		A10000000000000000000010 /* BiliToolsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000001E /* BiliToolsFeature */; };
 		A20000000000000000000001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = A20000000000000000000002 /* Sparkle */; };
 /* End PBXBuildFile section */
 
@@ -91,6 +92,7 @@
 				A1000000000000000000000D /* BiliVideoCollectionUI in Frameworks */,
 				A1000000000000000000000E /* BiliVideoDetailFeature in Frameworks */,
 				A1000000000000000000000F /* BiliCommentsUI in Frameworks */,
+				A10000000000000000000010 /* BiliToolsFeature in Frameworks */,
 				A20000000000000000000001 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -168,6 +170,7 @@
 				A1000000000000000000001B /* BiliVideoCollectionUI */,
 				A1000000000000000000001C /* BiliVideoDetailFeature */,
 				A1000000000000000000001D /* BiliCommentsUI */,
+				A1000000000000000000001E /* BiliToolsFeature */,
 				A20000000000000000000002 /* Sparkle */,
 			);
 			productName = BiliKitMac;
@@ -639,6 +642,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A10000000000000000000020 /* XCLocalSwiftPackageReference "Packages/BiliKitCore" */;
 			productName = BiliCommentsUI;
+		};
+		A1000000000000000000001E /* BiliToolsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000020 /* XCLocalSwiftPackageReference "Packages/BiliKitCore" */;
+			productName = BiliToolsFeature;
 		};
 		A20000000000000000000002 /* Sparkle */ = {
 			isa = XCSwiftPackageProductDependency;

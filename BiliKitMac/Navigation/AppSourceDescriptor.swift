@@ -16,6 +16,8 @@ enum AppSourceGroup: CaseIterable {
     case follows
     /// 「收藏夹」：一个来源（收藏夹）为每个自己创建的收藏夹提供一行，可折叠；只在已登录时显示。
     case favorites
+    /// 「扩展」：与哔哩哔哩账户无关的三个本地工具页（抖音刷刷、解析下载、评论图片），固定显示在侧栏底部。
+    case tools
 
     /// 侧栏分段标题；nil 表示不显示标题。
     var title: LocalizedStringResource? {
@@ -24,13 +26,14 @@ enum AppSourceGroup: CaseIterable {
         case .library: "资料库"
         case .follows: "关注"
         case .favorites: "收藏夹"
+        case .tools: "扩展"
         }
     }
 
     /// 未登录（含仍在确认）时整组不显示：行来自只属于当前账户的列表，没有可显示的行。
     var isShownOnlyWhenSignedIn: Bool {
         switch self {
-        case .browse, .library: false
+        case .browse, .library, .tools: false
         case .follows, .favorites: true
         }
     }
@@ -300,6 +303,21 @@ struct AppSources {
                         favoriteFolderList.reset()
                     }
                 )
+            case .swipe, .download, .commentPictures:
+                // 三个扩展工具页的状态归 BiliToolsFeature 的进程级模型，不随窗口来源切换停用或重置。
+                AppSourceDescriptor(
+                    id: tab,
+                    title: Self.toolsTitle(for: tab),
+                    systemImage: Self.toolsImage(for: tab),
+                    group: .tools,
+                    itemSelection: nil,
+                    requiresAccount: false,
+                    refreshGeneration: { 0 },
+                    deactivate: {},
+                    synchronizeAccountSession: { _ in },
+                    revalidationParticipant: nil,
+                    reset: {}
+                )
             }
         }
         sections = AppSourceGroup.allCases.compactMap { group in
@@ -329,6 +347,26 @@ struct AppSources {
         guard self[tab].group.isShownOnlyWhenSignedIn else { return tab }
         if case .signedIn = scope { return tab }
         return .home
+    }
+
+    /// 扩展工具三个来源的侧栏标题；其他来源不走这里。
+    private static func toolsTitle(for tab: AppTab) -> LocalizedStringResource {
+        switch tab {
+        case .swipe: "刷刷"
+        case .download: "解析下载"
+        case .commentPictures: "评论图片"
+        default: ""
+        }
+    }
+
+    /// 扩展工具三个来源的侧栏图标（SF Symbols）。
+    private static func toolsImage(for tab: AppTab) -> String {
+        switch tab {
+        case .swipe: "play.square.stack"
+        case .download: "arrow.down.circle"
+        case .commentPictures: "photo.on.rectangle.angled"
+        default: "wrench.and.screwdriver"
+        }
     }
 
     subscript(tab: AppTab) -> AppSourceDescriptor {

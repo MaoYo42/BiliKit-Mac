@@ -15,6 +15,17 @@
 本地 `references/` 中的第三方研究 checkout 仅作为参考。其代码、注释、fixture、图标及其他
 受版权保护的资产均不属于 BiliKit，也不得进入产品、测试 fixture 或发布物。
 
+## 移植的算法代码
+
+- **a_bogus 签名算法与 SM3 实现**（`Packages/BiliKitCore/Sources/BiliMediaTools/Douyin/ABogus.swift`、`SM3.swift`）
+  从 Python 实现逐行移植为 Swift：
+  - [JoeanAmier/TikTokDownloader](https://github.com/JoeanAmier/TikTokDownloader) `src/encrypt/aBogus.py`、`src/encrypt/sm3.py`
+    （Apache License 2.0），其改编自
+  - [Evil0ctal/Douyin_TikTok_Download_API](https://github.com/Evil0ctal/Douyin_TikTok_Download_API) `src/dtk/signing/native/abogus.py`、`sm3.py`
+    （Apache License 2.0，Portions Copyright (c) Evil0ctal）。
+
+  移植后的 Swift 代码同样适用 Apache License 2.0；算法仅用于让客户端生成与抖音网页端一致的请求签名。
+
 ## Sparkle
 
 - 版本：精确固定为 2.9.6（revision `ac2def288cbff5cfc7df3ffef6abdf45b72bcb0a`）

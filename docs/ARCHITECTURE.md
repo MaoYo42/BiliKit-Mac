@@ -44,7 +44,9 @@ BiliKit App（Composition Root、AppKit/AVKit 宿主、Sparkle）
  │    (全部 Feature ─> BiliUI ─> BiliApplication / SwiftUI)
  │    (Browse/VideoDetail/Library ─> BiliVideoCollectionUI)
  │    (VideoDetail/Library ─> BiliCommentsUI)
+ │    (App 扩展工具页 ─> BiliToolsFeature ─> BiliMediaTools)
  ├─ BiliCommentsUI ─> BiliApplication / BiliUI / BiliVideoCollectionUI / AppKit
+ ├─ BiliToolsFeature ─> BiliMediaTools / AppKit / AVFoundation / CoreImage
  ├─ BiliVideoCollectionUI ─> BiliUI / AppKit
  ├─ BiliAPI ──────┐
  ├─ BiliAuth ─────┼─> BiliApplication / BiliModels / BiliNetworking
@@ -69,7 +71,9 @@ BiliNetworking 不依赖任何 Bili 模块
 | `BiliUI` | Feature 共享的 SwiftUI 呈现：卡片与网格几何、骨架、状态胶囊、页码条、失败视图与文案、登录门槛、格式化、B 站图片缩略地址、临时反馈的读屏通告（全仓唯一入口，App 的播放器浮层也用它）；自己的字符串目录。默认 `package`，App 直接使用的才 `public`；无 library product | 除 Foundation、SwiftUI、BiliApplication 外的任何模块（含 BiliModels、AppKit 与其他 Feature） |
 | `BiliVideoCollectionUI` | 网格与横排共用的 AppKit 卡片（视频卡片、关注列表的人物卡片）、按卡片种类泛型的原生网格及其状态（回顶、锚点、准备区域）、集合视图的悬停、键盘与通知观察、可点条目的悬停与按下外观（卡片与 UP 主空间投稿行共用）与网格卡片共用的交互状态、大会员名字配色 `NativeMemberNameColor`（评论、播放侧栏与空间页头部也用）、图片淡入、近尾分页、内容差异、按内容测高的单列布局与它的分批精测（`NativeMeasuredColumnLayout`，播放侧栏与测高单列的网格共用；行高测量与缓存归调用方）、卡片取图 port `NativeVideoImageLoading` 与网格从窗口拿到的依赖 `NativeVideoGridHostContext`。App 用到的为 `public`，只有 Feature 用到的为 `package` | 除 BiliUI 外的 Bili 模块（含 BiliNetworking、adapter 与 Feature）；图片下载与缓存只经 port 注入 |
 | `BiliCommentsUI` | 评论界面：评论的 ViewModel 与写入状态（`PlaybackCommentsViewModel`、`PlaybackCommentWriteModel`）、原生评论行与评论区的标题、状态与分页 footer 条目、排版与正文渲染（含侧栏共用的只读文字与文字测量）、图片九宫格与评论图片预览（含保存原图）、评论用的取图 port `VideoDetailImageLoading`（播放页的 UP 主名片与空间也用）；自己的字符串目录。单独成 target 是为了让播放页之外显示评论的 Feature 也能用，Feature 之间不能互相 import：Library 的动态卡片用它的正文渲染与测量（`NativePlaybackCommentTextRenderer` 按行数上限测高、文本视图按同一上限截断）、底栏操作与图片预览。App 用到的为 `public`，只有 Feature 用到的为 `package` | Feature、adapter 与 BiliNetworking；可 import AppKit、CoreText（评论排版）与 ImageIO（动图逐帧解码）；下载、校验、首帧解码、动图门槛与缓存只在 App 管线，经 port 注入 |
-| App `BiliKitMac` | composition root（`Composition/` 的进程级与窗口级组装）、导航协调、来源描述、复核汇总与账户写入的协调和效果路由（`Navigation/`）、AVKit 宿主、图片管线、Settings、Now Playing、Sparkle | `App/` 与 `Navigation/` 不直接 import adapter 或平台框架，`Navigation/` 只依赖 Feature、Application 与 Models；具体实现只在 `Composition/`、`Platform/`、`Settings/`；`App/` 里 import Application、BiliVideoCollectionUI 或 BiliCommentsUI 的文件由脚本逐个登记 |
+| `BiliMediaTools` | 扩展工具的数据层：抖音网页接口（ttwid 会话、移植的 a_bogus 签名、推荐流与分享页解析、取无水印播放/图文地址）、哔哩哔哩 WBI 播放地址（DASH 音视频分片或 durl 分段）、网页评论区扫描与楼中楼图片原图、ffmpeg 无损转封装与 DASH 合并、带进度的文件下载。自带独立的 Cookie 文件（应用支持目录下的 `SwipeTools/`），不读写 BiliAuth 的 Keychain 凭据，也不依赖应用数据库 | 除 Foundation、CryptoKit 外的任何模块（含其他 Bili 模块、UI/播放框架） |
+| `BiliToolsFeature` | 侧栏「扩展」组的三个 SwiftUI 工具页：刷刷（抖音竖屏连续播放与「我的列表」）、解析下载（抖音/哔哩哔哩链接解析与下载）、评论图片（扫描并批量下载）。页面状态在进程级的 `ToolsModel`，不随窗口来源切换重置；文案经 `loc` 取主 bundle 的字符串目录。可 import AppKit（存档面板、访达、剪贴板、`AVPlayerLayer` 宿主）、AVFoundation、CoreImage（登录二维码）与 BiliMediaTools（adapter） | 其他 Feature、BiliApplication、BiliAuth 与其余 adapter；不依赖 AVKit |
+| App `BiliKitMac` | composition root（`Composition/` 的进程级与窗口级组装）、导航协调、来源描述、复核汇总与账户写入的协调和效果路由（`Navigation/`）、AVKit 宿主、图片管线、Settings、Now Playing、Sparkle | `App/` 与 `Navigation/` 不直接 import adapter 或平台框架，`Navigation/` 只依赖 Feature、Application 与 Models；具体实现只在 `Composition/`、`Platform/`、`Settings/`；`App/` 里 import Application、BiliVideoCollectionUI 或 BiliCommentsUI 的文件由脚本逐个登记；扩展工具的三个来源在 `AppShellView` 里直接交给 `BiliToolsFeature` 的 `ToolsRootView` |
 
 补充规则：
 

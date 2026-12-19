@@ -19,6 +19,10 @@ enum AppTab: Hashable, CaseIterable {
     case follows
     /// 收藏夹：侧栏「收藏夹」组里每个收藏夹一行（`AppSidebarSelection.item`），选中的收藏夹记在收藏夹模型里。
     case favorites
+    /// 扩展工具：抖音竖屏「刷刷」、解析下载、评论图片（`BiliToolsFeature`）；不按账户读取，不参与播放与账户复核。
+    case swipe
+    case download
+    case commentPictures
 }
 
 /// 进出页面时页面切换的方向，供视图层选择转场；同类替换、换来源、登出与关窗不转场。

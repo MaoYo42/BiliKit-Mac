@@ -25,7 +25,9 @@ BASE = {"Foundation", "Synchronization", "os", "Darwin", "Dispatch"}
 FEATURE_SHARED = {
     "BiliModels", "BiliApplication", "BiliUI", "BiliVideoCollectionUI", "SwiftUI", "Observation", "CoreGraphics",
 }
-FEATURES = {"BiliAuthFeature", "BiliBrowseFeature", "BiliLibraryFeature", "BiliVideoDetailFeature"}
+FEATURES = {
+    "BiliAuthFeature", "BiliBrowseFeature", "BiliLibraryFeature", "BiliVideoDetailFeature", "BiliToolsFeature",
+}
 # 只有渲染共享卡片网格或横排的 Feature 才依赖 BiliVideoCollectionUI。
 COLLECTION_FEATURES = {"BiliBrowseFeature", "BiliLibraryFeature", "BiliVideoDetailFeature"}
 # 只有显示评论区或评论式正文的 Feature 才依赖 BiliCommentsUI（评论 ViewModel、评论行、正文渲染与图片预览）：播放页的
@@ -34,8 +36,16 @@ COMMENTS_FEATURES = {"BiliLibraryFeature", "BiliVideoDetailFeature"}
 # 自己拥有 AppKit 视图的 Feature 与它直接 import 的界面框架：播放页的侧栏、相关推荐横排与 UP 主空间列表是
 # 本 Feature 的原生集合视图；动态的「全部」卡片是资料库的原生集合项；评论行、正文排版与评论图片预览在 BiliCommentsUI。
 # 播放、网络与 adapter 仍然禁止。
-APPKIT_FEATURES = {"BiliLibraryFeature": {"AppKit"}, "BiliVideoDetailFeature": {"AppKit"}}
-ADAPTERS = {"BiliAPI", "BiliAuth", "BiliNetworking", "BiliPlayback", "BiliDanmaku"}
+# 扩展工具页（抖音竖屏流、解析下载、评论图片）直接使用 AppKit（NSOpenPanel、NSWorkspace、NSPasteboard、AVPlayerLayer 宿主）、
+# CoreImage（登录二维码生成）与 AVFoundation（竖屏流播放），并经 BiliMediaTools 访问抖音与哔哩哔哩的网页接口。
+# 它不读写 BiliAuth 的登录态，抖音抓取、ffmpeg 合并与评论图片下载都自成一域，故同时登记为直接依赖该 adapter 的 Feature。
+TOOLS_FEATURES = {"BiliToolsFeature"}
+APPKIT_FEATURES = {
+    "BiliLibraryFeature": {"AppKit"},
+    "BiliVideoDetailFeature": {"AppKit"},
+    "BiliToolsFeature": {"AppKit", "AVFoundation", "CoreImage"},
+}
+ADAPTERS = {"BiliAPI", "BiliAuth", "BiliNetworking", "BiliPlayback", "BiliDanmaku", "BiliMediaTools"}
 
 SOURCES = "Packages/BiliKitCore/Sources"
 
@@ -84,6 +94,12 @@ SCOPES = {
     # 评论界面单独成 target，播放页之外显示评论的 Feature 也能用（Feature 之间不能互相 import）：正文排版用
     # CoreText，动图逐帧解码用 ImageIO。下载、来源与响应校验、首帧解码、动图播放门槛和缓存只在 App 管线（经 port 注入），这里只对管线按门槛
     # 放行的动图数据逐帧解码播放。
+    # 扩展工具的数据层：抖音网页接口（含 a_bogus 签名移植）、哔哩哔哩 WBI 播放地址与网页评论、ffmpeg 合并与评论图片下载。
+    # 自成一套会话（自己的 Cookie 文件，不用 BiliAuth 的 Keychain 凭据），只依赖标准库、CryptoKit 与基础并发设施。
+    f"{SOURCES}/BiliMediaTools": (
+        {"CryptoKit"},
+        "BiliMediaTools 只依赖标准库与 CryptoKit，不依赖其他 Bili 模块或界面框架",
+    ),
     f"{SOURCES}/BiliCommentsUI": (
         {
             "BiliModels", "BiliApplication", "BiliUI", "BiliVideoCollectionUI",
@@ -96,6 +112,8 @@ SCOPES = {
         f"{SOURCES}/{feature}": (
             (FEATURE_SHARED if feature in COLLECTION_FEATURES else FEATURE_SHARED - {"BiliVideoCollectionUI"})
             | ({"BiliCommentsUI"} if feature in COMMENTS_FEATURES else set())
+            | ({"BiliMediaTools"} if feature in TOOLS_FEATURES else set())
+            | ({"Combine"} if feature in TOOLS_FEATURES else set())
             | APPKIT_FEATURES.get(feature, set()),
             "Feature 不能依赖 adapter、其他 Feature 或播放与网络框架；共享的 AppKit 卡片与网格只经 "
             "BiliVideoCollectionUI，且只有 COLLECTION_FEATURES 登记的 Feature 依赖它；评论界面只经 BiliCommentsUI，"

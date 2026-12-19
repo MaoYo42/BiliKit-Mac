@@ -68,6 +68,10 @@ Videos with a Dolby track play real Dolby audio (E-AC-3), not plain AAC stereo. 
 
 One window, one sidebar: Home, Search, Feed, Watch Later, Following (by group) and each of your favorites folders live there, and going back returns you to the list right where you left it; Search switches between All, Video, Articles and Users. Videos, posts, reposts and articles from the people you follow line up in Feed, and articles open as a readable long-form page right in the window. While watching, you can open an uploader's full channel from the preview, switch between their Videos and Posts, and step back, page by page, to the video you started from. Right-click menus, keyboard shortcuts, Picture in Picture, media keys and Control Center work the way they do on a Mac; your sign-in information stays in the keychain, and the interface follows your system language (Simplified Chinese, Traditional Chinese, English and Japanese).
 
+### Extra tools
+
+The Extras group at the bottom of the sidebar holds three tool pages: **Swipe** plays a continuous vertical stream of Douyin videos, swipe up and down like on a phone, and can switch to a list you build yourself from links; **Parse & Download** takes a Douyin or Bilibili link — Bilibili's separate DASH video and audio streams are losslessly remuxed into a standard MP4 on this Mac with ffmpeg (ffmpeg must be installed), and Douyin videos resolve to a watermark-free address; **Comment Pictures** scans a Bilibili video's comments (including replies) and downloads the original images in bulk into a folder.
+
 ### Compared with the website and the official client
 
 |  | Website / official Mac client | BiliKit |
@@ -137,7 +141,7 @@ Apart from the update feed used to check for updates, BiliKit has no servers of 
 <details>
 <summary>Will it support downloads, live streams or multiple accounts?</summary>
 
-No. None of these are planned; BiliKit only aims to do one thing well: watching videos. See the [roadmap](docs/ROADMAP.md) (in Chinese) for other plans.
+The Extras group already offers Parse & Download, Comment Pictures and Douyin Swipe; live streams and multiple accounts are still not planned. See the [roadmap](docs/ROADMAP.md) (in Chinese) for other plans.
 </details>
 
 <details>

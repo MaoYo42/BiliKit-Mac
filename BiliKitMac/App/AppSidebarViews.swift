@@ -60,7 +60,7 @@ struct AppNavigationSidebar: View {
         List(selection: selectionBinding) {
             ForEach(visibleSections) { section in
                 switch section.group {
-                case .browse, .library:
+                case .browse, .library, .tools:
                     if let title = section.group.title {
                         Section {
                             rows(section.sources)
